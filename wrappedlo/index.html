@@ -1,0 +1,1270 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060410">
+<title>Marlon & Sara — Nuestro Wrapped 🩵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ══════════════════════════════════════════
+   RESET & VARIABLES
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:        #ff7eb3;
+  --rose-mid:    #e8647a;
+  --rose-dim:    rgba(255,126,179,0.10);
+  --rose-glow:   rgba(255,126,179,0.30);
+  --rose-bright: rgba(255,126,179,0.55);
+
+  --mint:        #5de0b5;
+  --mint-dim:    rgba(93,224,181,0.10);
+  --mint-glow:   rgba(93,224,181,0.30);
+
+  --gold:        #ffd580;
+  --gold-dim:    rgba(255,213,128,0.10);
+  --gold-glow:   rgba(255,213,128,0.30);
+
+  --bg-0: #060410;
+  --bg-1: #0f0b20;
+  --bg-2: #16112c;
+
+  --t1: rgba(255,245,242,0.95);
+  --t2: rgba(255,245,242,0.60);
+  --t3: rgba(255,245,242,0.35);
+
+  --card:   rgba(255,255,255,0.035);
+  --cborder: rgba(255,255,255,0.08);
+
+  --r:    20px;
+  --rsm:  12px;
+  --rpill: 100px;
+
+  --fd: 'Cormorant Garamond', Georgia, serif;
+  --fb: 'Outfit', system-ui, sans-serif;
+}
+
+/* ══════════════════════════════════════════
+   SCROLL CONTAINER SETUP
+══════════════════════════════════════════ */
+html, body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--fb);
+  background: var(--bg-0);
+  color: var(--t1);
+  line-height: 1.55;
+}
+
+/* Grain texture overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.026;
+}
+
+/* Ambient glow */
+.ambient {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 50% at 15% 25%, rgba(255,126,179,0.055) 0%, transparent 100%),
+    radial-gradient(ellipse 55% 60% at 85% 75%, rgba(93,224,181,0.04) 0%, transparent 100%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,213,128,0.02) 0%, transparent 100%);
+  animation: ambPulse 10s ease-in-out infinite alternate;
+}
+@keyframes ambPulse { 0% { opacity:.7; } 100% { opacity:1; } }
+
+/* ══════════════════════════════════════════
+   SNAP SCROLL STORY
+══════════════════════════════════════════ */
+.story {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  position: relative;
+  z-index: 1;
+}
+.story::-webkit-scrollbar { display: none; }
+
+/* ══════════════════════════════════════════
+   BASE SLIDE
+══════════════════════════════════════════ */
+.slide {
+  height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2.5rem 1.5rem;
+  padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 2.5rem));
+  position: relative;
+  overflow: hidden;
+}
+
+.slide-inner {
+  width: 100%;
+  max-width: 520px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ══════════════════════════════════════════
+   FIXED UI: PROGRESS BAR + DOTS
+══════════════════════════════════════════ */
+#scrollBar {
+  position: fixed; top: 0; left: 0;
+  height: 2.5px; width: 0%;
+  background: linear-gradient(90deg, var(--rose), var(--gold), var(--mint));
+  z-index: 10000; pointer-events: none;
+  box-shadow: 0 0 10px var(--rose-glow);
+  transition: width 0.08s linear;
+}
+
+#progNav {
+  position: fixed;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pdot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.17);
+  border: none; cursor: pointer; padding: 0;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pdot.active {
+  height: 18px;
+  border-radius: 3px;
+  background: var(--rose);
+  box-shadow: 0 0 10px var(--rose-glow);
+}
+
+/* ══════════════════════════════════════════
+   SCROLL CUE
+══════════════════════════════════════════ */
+.cue {
+  position: absolute;
+  bottom: max(1.6rem, env(safe-area-inset-bottom, 1.6rem));
+  left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: rgba(255,255,255,0.18);
+  font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  animation: cuePulse 2.8s ease-in-out infinite;
+  z-index: 3; pointer-events: none;
+}
+.cue svg { width: 14px; height: 14px; animation: cueDown 2.8s ease-in-out infinite; }
+@keyframes cuePulse { 0%,100% { opacity:.35; } 50% { opacity:.7; } }
+@keyframes cueDown  { 0%,100% { transform:translateY(0); } 50% { transform:translateY(5px); } }
+
+/* ══════════════════════════════════════════
+   SECTION LABEL
+══════════════════════════════════════════ */
+.slabel {
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--t3); margin-bottom: 1.2rem;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.slabel::before, .slabel::after {
+  content: ''; width: 22px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2));
+}
+.slabel::after { background: linear-gradient(270deg, transparent, rgba(255,255,255,0.2)); }
+
+/* ══════════════════════════════════════════
+   REVEAL ANIMATION
+══════════════════════════════════════════ */
+.rv {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.rv.vis { opacity: 1; transform: translateY(0); }
+
+/* ══════════════════════════════════════════
+   COLOR HELPERS
+══════════════════════════════════════════ */
+.cr { color: var(--rose); text-shadow: 0 0 20px var(--rose-glow); }
+.cm { color: var(--mint); text-shadow: 0 0 20px var(--mint-glow); }
+.cg { color: var(--gold); text-shadow: 0 0 20px var(--gold-glow); }
+
+/* ══════════════════════════════════════════
+   SLIDE 01 — HERO
+══════════════════════════════════════════ */
+.s-hero {
+  background: linear-gradient(150deg, #110620 0%, #08041a 50%, #17082a 100%);
+  border: none;
+}
+.s-hero::before {
+  content: '';
+  position: absolute; top: -40%; left: 50%; transform: translateX(-50%);
+  width: 500px; height: 300px;
+  background: radial-gradient(ellipse, rgba(255,126,179,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+#heroCanvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--rose-mid) 0%, #c0356f 100%);
+  color: #fff; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  padding: 5px 18px; border-radius: var(--rpill);
+  margin-bottom: 1.4rem;
+  box-shadow: 0 0 24px rgba(255,126,179,0.5);
+  position: relative; overflow: hidden;
+  animation: hFade 0.7s 0.2s both;
+}
+.hero-badge::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 3.5s 1.5s infinite;
+}
+@keyframes shimmer { 0%{ transform:translateX(-100%); } 50%,100%{ transform:translateX(100%); } }
+@keyframes hFade { from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:translateY(0); } }
+
+.hero-h1 {
+  font-family: var(--fd);
+  font-size: clamp(3rem, 13vw, 5rem);
+  font-weight: 600; color: #fff;
+  line-height: 1.05; letter-spacing: -0.01em;
+  margin-bottom: 0.4rem;
+  animation: hFade 0.7s 0.4s both;
+}
+.hero-h1 em { font-style: italic; color: var(--rose); text-shadow: 0 0 30px var(--rose-glow); }
+
+.hero-sub {
+  font-size: 0.77rem; color: var(--t3);
+  letter-spacing: 0.16em; text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: hFade 0.7s 0.52s both;
+}
+
+.hero-counter {
+  display: inline-flex; flex-direction: column; align-items: center;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,126,179,0.2);
+  border-radius: 22px; padding: 1.3rem 3rem;
+  margin-bottom: 1.8rem;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  animation: hFade 0.7s 0.65s both;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.hero-cnt {
+  font-family: var(--fd);
+  font-size: clamp(3rem, 12vw, 5rem);
+  font-weight: 700; color: var(--rose);
+  line-height: 1; letter-spacing: -0.02em;
+  animation: glowPulse 3.5s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%,100% { text-shadow: 0 0 20px var(--rose-glow); }
+  50%      { text-shadow: 0 0 50px var(--rose-bright), 0 0 80px rgba(255,126,179,0.2); }
+}
+.hero-cnt-lbl {
+  font-size: 9.5px; color: var(--t3);
+  letter-spacing: 0.18em; text-transform: uppercase; margin-top: 8px;
+}
+.hero-dates {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 14px; padding: 10px 20px;
+  color: var(--t2); font-size: 0.82rem;
+  animation: hFade 0.7s 0.8s both;
+}
+.hero-dates .a { color: var(--rose); font-weight: 600; }
+.hero-dates .s { color: var(--t3); }
+
+/* ══════════════════════════════════════════
+   SLIDE 02 — STATS GRID
+══════════════════════════════════════════ */
+.s-stats { background: var(--bg-0); }
+.stat-grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
+}
+.sgc {
+  background: var(--card); border: 1px solid var(--cborder);
+  border-radius: var(--r); padding: 1.3rem 0.9rem; text-align: center;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.sgc:hover { border-color: rgba(255,126,179,0.28); transform: translateY(-3px); }
+.sgc-ico { font-size: 1.5rem; display: block; margin-bottom: 0.55rem; }
+.sgc-num {
+  font-family: var(--fd);
+  font-size: clamp(1.65rem, 7.5vw, 2.5rem);
+  font-weight: 700; line-height: 1; margin-bottom: 0.4rem; letter-spacing: -0.02em;
+}
+.sgc-lbl { font-size: 10.5px; color: var(--t3); line-height: 1.4; }
+
+/* ══════════════════════════════════════════
+   SLIDE 03 — VS / QUIÉN HABLA MÁS
+══════════════════════════════════════════ */
+.s-vs { background: var(--bg-1); }
+.vs-h { font-family: var(--fd); font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 600; line-height: 1.05; margin-bottom: 1.5rem; }
+.vs-h em { font-style: italic; color: var(--rose); }
+.vs-row { margin-bottom: 18px; }
+.vs-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 7px; }
+.vs-name { font-weight: 600; color: var(--t1); }
+.vs-val  { font-size: 10.5px; color: var(--t3); }
+.vs-track {
+  height: 9px; background: rgba(255,255,255,0.05);
+  border-radius: 10px; overflow: hidden; display: flex;
+}
+.vs-r {
+  height: 100%; background: linear-gradient(90deg, #c0356f, var(--rose));
+  border-radius: 10px 0 0 10px; width: 0%;
+  transition: width 1.3s cubic-bezier(0.25,1,0.5,1);
+  box-shadow: 0 0 8px var(--rose-glow);
+}
+.vs-m {
+  height: 100%; background: linear-gradient(90deg, var(--mint), #3ab898);
+  border-radius: 0 10px 10px 0; width: 0%;
+  transition: width 1.3s cubic-bezier(0.25,1,0.5,1);
+  box-shadow: 0 0 8px var(--mint-glow);
+}
+.vs-legend { display: flex; gap: 16px; justify-content: flex-end; font-size: 11px; color: var(--t3); margin-top: 12px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: middle; }
+.vs-note {
+  margin-top: 14px; padding: 11px 13px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--rsm); font-size: 11.5px;
+  color: var(--t3); text-align: center; line-height: 1.55;
+}
+
+/* ══════════════════════════════════════════
+   SLIDE 04 — ROMEO BBY (amor)
+══════════════════════════════════════════ */
+.s-amor {
+  background: radial-gradient(ellipse 80% 55% at 50% 40%, rgba(100,0,30,0.55) 0%, var(--bg-0) 70%);
+}
+.amor-vs { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.8rem; width: 100%; margin-bottom: 1.2rem; }
+.amor-left { text-align: left; }
+.amor-right { text-align: right; }
+.amor-big {
+  font-family: var(--fd);
+  font-size: clamp(3.4rem, 16vw, 7rem);
+  font-weight: 700; line-height: 0.88; color: var(--rose);
+  text-shadow: 0 0 50px var(--rose-glow), 0 0 100px rgba(255,126,179,0.12);
+  animation: glowPulse 3.5s ease-in-out infinite;
+}
+.amor-small {
+  font-family: var(--fd);
+  font-size: clamp(2rem, 9vw, 3.8rem);
+  font-weight: 700; line-height: 0.88; color: var(--mint);
+  text-shadow: 0 0 30px var(--mint-glow);
+}
+.amor-sub { font-size: 11px; color: var(--t3); margin-top: 6px; line-height: 1.45; }
+.amor-note {
+  background: var(--rose-dim); border: 1px solid rgba(255,126,179,0.12);
+  border-radius: var(--rsm); padding: 12px 14px;
+  font-size: 11.5px; color: var(--t2); line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════
+   SLIDES 05-06 — FUN FACTS
+══════════════════════════════════════════ */
+.s-fun  { background: var(--bg-0); }
+.s-fun2 { background: var(--bg-1); }
+.fun-stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.fc {
+  background: var(--card); border: 1px solid var(--cborder);
+  border-radius: var(--r); padding: 13px 15px;
+  display: flex; align-items: center; gap: 13px; text-align: left;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.25s;
+}
+.fc:hover { border-color: rgba(255,126,179,0.18); transform: translateX(4px); }
+.fc-ico {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+}
+.ir { background: var(--rose-dim); }
+.im { background: var(--mint-dim); }
+.ig { background: var(--gold-dim); }
+.fc-t { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; color: var(--t1); }
+.fc-d { font-size: 11.5px; color: var(--t3); line-height: 1.5; }
+
+/* ══════════════════════════════════════════
+   SLIDE 07 — VOCABULARIO
+══════════════════════════════════════════ */
+.s-vocab { background: var(--bg-1); }
+.vocab-owner { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 9px; }
+.wc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+.pill {
+  border-radius: var(--rpill); padding: 4px 12px;
+  font-weight: 500; border: 1px solid var(--cborder);
+  background: var(--card); color: var(--t2);
+  cursor: default; transition: transform 0.2s;
+}
+.pill:hover { transform: scale(1.07); }
+.pill.xl  { font-size: 15px; background: var(--rose-dim); border-color: rgba(255,126,179,0.2); color: var(--rose); }
+.pill.lg  { font-size: 13px; background: var(--rose-dim); border-color: rgba(255,126,179,0.14); color: var(--rose); }
+.pill.md  { font-size: 12px; }
+.pill.sm  { font-size: 11px; color: var(--t3); }
+.pill.mxl { font-size: 15px; background: var(--mint-dim); border-color: rgba(93,224,181,0.2); color: var(--mint); }
+.pill.mlg { font-size: 13px; background: var(--mint-dim); border-color: rgba(93,224,181,0.14); color: var(--mint); }
+.pill.mmd { font-size: 12px; }
+.pill.msm { font-size: 11px; color: var(--t3); }
+
+/* ══════════════════════════════════════════
+   SLIDE 08 — DICCIONARIO SARA
+══════════════════════════════════════════ */
+.s-slang {
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(0,50,35,0.38) 0%, var(--bg-0) 70%);
+}
+.slang-h { font-family: var(--fd); font-size: clamp(1.9rem, 8vw, 3rem); font-weight: 600; line-height: 1.1; margin-bottom: 1.8rem; }
+.slang-h em { font-style: italic; color: var(--mint); }
+.slang-trio { display: flex; gap: 9px; width: 100%; }
+.sbox {
+  flex: 1; background: var(--card); border: 1px solid var(--cborder);
+  border-radius: var(--r); padding: 1.3rem 0.5rem; text-align: center;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.sbox:hover { border-color: rgba(93,224,181,0.24); transform: translateY(-3px); }
+.sbox-num  { font-family: var(--fd); font-size: clamp(1.7rem, 7vw, 2.6rem); font-weight: 700; color: var(--mint); text-shadow: 0 0 20px var(--mint-glow); }
+.sbox-word { font-size: 13.5px; font-weight: 600; margin: 5px 0 3px; color: var(--t1); }
+.sbox-desc { font-size: 10px; color: var(--t3); }
+
+/* ══════════════════════════════════════════
+   SLIDES 09-11 — CHARTS
+══════════════════════════════════════════ */
+.s-chart  { background: var(--bg-1); }
+.s-chart2 { background: var(--bg-0); }
+.s-chart3 { background: var(--bg-2); }
+.chart-heading {
+  font-family: var(--fd); font-size: clamp(1.8rem, 8vw, 2.9rem);
+  font-weight: 600; line-height: 1.1; margin-bottom: 1.2rem; text-align: left;
+}
+.chart-wrap { position: relative; width: 100%; }
+.chart-x { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--t3); margin-top: 4px; }
+.chart-note {
+  font-size: 11.5px; color: var(--t3); padding: 9px 0;
+  border-top: 1px solid rgba(255,255,255,0.05); margin-top: 8px;
+  line-height: 1.55; text-align: left;
+}
+.chart-note strong { color: var(--t2); }
+
+/* ══════════════════════════════════════════
+   SLIDE 12 — TE AMO / EXTRAÑO
+══════════════════════════════════════════ */
+.s-teamo {
+  background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(80,0,25,0.45) 0%, var(--bg-0) 70%);
+}
+.teamo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.tmc {
+  background: var(--card); border: 1px solid var(--cborder);
+  border-radius: var(--r); padding: 1.2rem 0.8rem; text-align: center;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.tmc:hover { border-color: rgba(255,126,179,0.2); transform: translateY(-2px); }
+.tmc-ico { font-size: 1.4rem; display: block; margin-bottom: 0.5rem; }
+.tmc-num { font-family: var(--fd); font-size: clamp(1.6rem, 8vw, 2.7rem); font-weight: 700; line-height: 1; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+.tmc-lbl { font-size: 10.5px; color: var(--t3); line-height: 1.4; }
+/* ══════════════════════════════════════════
+   SLIDE 13 — EL ORIGEN (OPTIMIZADO)
+══════════════════════════════════════════ */
+.s-origin {
+  background: radial-gradient(ellipse 65% 50% at 50% 50%, rgba(40,25,0,0.45) 0%, var(--bg-0) 70%);
+  justify-content: flex-start;
+  padding-top: max(3rem, env(safe-area-inset-top, 3rem));
+  overflow-y: auto;
+}
+.s-origin .slide-inner { 
+  text-align: left; 
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; /* Crea una separación uniforme entre la cita y la tarjeta */
+}
+.quote-block {
+  background: linear-gradient(135deg, rgba(255,126,179,0.07), rgba(232,100,122,0.03));
+  border-left: 2px solid var(--rose);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 1.4rem 1.4rem 1.2rem 1.8rem; /* Más balance en el espaciado interno */
+  font-family: var(--fd); font-style: italic;
+  font-size: clamp(1.05rem, 4vw, 1.2rem); /* Letra de la cita ligeramente más estilizada */
+  line-height: 1.7; margin-bottom: 0.8rem; color: var(--t1); position: relative;
+}
+.quote-block::before {
+  content: '\201C'; position: absolute; top: -0.4rem; left: 0.6rem;
+  font-size: 4rem; line-height: 1; color: var(--rose); opacity: 0.18;
+  font-family: var(--fd); pointer-events: none;
+}
+.quote-attr { margin-top: 12px; font-size: 11px; font-style: normal; font-family: var(--fb); color: var(--t3); letter-spacing: 0.04em; }
+
+.origin-card {
+  background: var(--card); border: 1px solid var(--cborder);
+  border-radius: var(--r); padding: 1.3rem 1.4rem; margin-bottom: 2.5rem;
+}
+.origin-card-t { 
+  font-size: 15px; /* Título más llamativo y claro */
+  font-weight: 600; 
+  margin-bottom: 9px; 
+  color: var(--t1); 
+}
+.origin-card-b { 
+  font-size: 14px; /* Subimos el tamaño para una lectura cómoda que llene la pantalla */
+  color: var(--t3); 
+  line-height: 1.75; /* Mayor separación entre líneas para que sea agradable visualmente */
+  text-align: justify; /* Distribuye el texto perfectamente ocupando todo el ancho de la tarjeta */
+}
+/* ══════════════════════════════════════════
+   SLIDE 14 — PLAYLIST
+══════════════════════════════════════════ */
+.s-songs {
+  background: linear-gradient(160deg, #041810 0%, #030f09 50%, #051508 100%);
+  justify-content: flex-start;
+  padding-top: max(2.8rem, env(safe-area-inset-top, 2.8rem));
+  overflow: hidden;
+}
+.s-songs .slide-inner {
+  height: 100%;
+  display: flex; flex-direction: column;
+}
+.spotify-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #1DB954; color: #fff;
+  font-size: 11.5px; font-weight: 600;
+  padding: 7px 16px; border-radius: var(--rpill);
+  text-decoration: none; margin-bottom: 11px;
+  align-self: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.spotify-btn:hover { transform: scale(1.04); box-shadow: 0 0 22px rgba(29,185,84,0.45); }
+.spotify-ico { width: 15px; height: 15px; fill: white; }
+.songs-intro { font-size: 14px; color: var(--t3); line-height: 1.7; margin-bottom: 16px; }
+.song-list {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 16px; padding-bottom: 1.5rem;
+  scrollbar-width: none;
+}
+.song-list::-webkit-scrollbar { display: none; }
+.song-card {
+  background: var(--card); border: 1px solid var(--cborder);
+  border-radius: 14px; padding: 10px 13px;
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color 0.3s, transform 0.25s; flex-shrink: 0;
+}
+.song-card:hover { border-color: rgba(29,185,84,0.3); transform: translateX(4px); }
+.song-num    { font-size: 10px; font-weight: 600; color: var(--t3); min-width: 16px; text-align: right; }
+.song-cover  { width: 42px; height: 42px; border-radius: 9px; background: var(--rose-dim); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; overflow: hidden; }
+.song-cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
+.song-info   { flex: 1; min-width: 0; }
+.song-title  { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t1); }
+.song-artist { font-size: 11px; color: var(--t3); margin-top: 1px; }
+.song-mood   { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: var(--rpill); white-space: nowrap; flex-shrink: 0; }
+.ml { background: var(--rose-dim);  color: var(--rose);  border: 1px solid rgba(255,126,179,0.15); }
+.mn { background: var(--gold-dim);  color: var(--gold);  border: 1px solid rgba(255,213,128,0.15); }
+.md { background: var(--mint-dim);  color: var(--mint);  border: 1px solid rgba(93,224,181,0.15); }
+.mh { background: rgba(180,143,255,0.09); color: #c5a8ff; border: 1px solid rgba(180,143,255,0.15); }
+.songs-note { font-size: 11px; color: var(--t3); font-style: italic; margin-top: 8px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; }
+
+/* ══════════════════════════════════════════
+   SLIDE 15 — CIERRE
+══════════════════════════════════════════ */
+.s-cierre {
+  background: linear-gradient(150deg, #110620 0%, #08041a 55%, #180a2c 100%);
+}
+.s-cierre::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 350px; height: 280px;
+  background: radial-gradient(ellipse, rgba(255,126,179,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cierre-emoji { font-size: 2.2rem; margin-bottom: 1.2rem; display: block; }
+.cierre-h {
+  font-family: var(--fd);
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  font-weight: 600; color: #fff;
+  margin-bottom: 1rem; line-height: 1.12; position: relative;
+}
+.cierre-p { font-size: 0.82rem; color: var(--t3); line-height: 1.9; position: relative; }
+
+/* ══════════════════════════════════════════
+   SMALL PHONE TWEAKS (≤680px height)
+══════════════════════════════════════════ */
+@media (max-height: 680px) {
+  .hero-counter { padding: 1rem 2rem; }
+  .hero-cnt     { font-size: 2.6rem; }
+  .hero-h1      { font-size: 2.7rem; }
+  .sgc          { padding: 1rem 0.8rem; }
+  .fc           { padding: 10px 12px; }
+  .slang-trio   { gap: 7px; }
+  .sbox         { padding: 1rem 0.4rem; }
+  .amor-big     { font-size: 3rem; }
+  .amor-small   { font-size: 1.9rem; }
+}
+@media (max-width: 340px) {
+  .slide { padding: 2rem 1.1rem; }
+  .slang-h { font-size: 1.7rem; }
+  .amor-big { font-size: 2.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Fixed UI ── -->
+<div id="scrollBar"></div>
+<div class="ambient" aria-hidden="true"></div>
+<nav id="progNav" aria-label="Secciones"></nav>
+
+<!-- ════════════════════════════════════════════════
+     SNAP STORY CONTAINER
+════════════════════════════════════════════════ -->
+<div class="story" id="story">
+
+  <!-- ══ SLIDE 01 · HERO ══ -->
+  <section class="slide s-hero" id="s0" aria-label="Portada">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="slide-inner" style="text-align:center;">
+      <span class="hero-badge">🩵 Nuestro Wrapped 🩵</span>
+      <h1 class="hero-h1">Marlon <em>&amp;</em> Sara</h1>
+      <p class="hero-sub">31 dic 2024 &nbsp;—&nbsp; hasta siempre</p>
+      <div class="hero-counter">
+        <span class="hero-cnt" id="heroCount">0</span>
+        <span class="hero-cnt-lbl">mensajes de amor enviados</span>
+      </div>
+      <div class="hero-dates">
+        <span class="a">31 dic 2024</span>
+        <span class="s">&middot;</span>
+        <span>517 días</span>
+        <span class="s">&middot;</span>
+        <span class="a">hasta siempre ✨</span>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 02 · LOS NÚMEROS ══ -->
+  <section class="slide s-stats" id="s1" aria-label="Estadísticas principales">
+    <div class="slide-inner">
+      <p class="slabel rv">los números que cuentan su historia</p>
+      <div class="stat-grid-2">
+        <div class="sgc rv" style="transition-delay:0s">
+          <span class="sgc-ico">💬</span>
+          <div class="sgc-num cr" data-count="97907">0</div>
+          <div class="sgc-lbl">mensajes<br>en 517 días</div>
+        </div>
+        <div class="sgc rv" style="transition-delay:.08s">
+          <span class="sgc-ico">❤️</span>
+          <div class="sgc-num cr" data-count="14435">0</div>
+          <div class="sgc-lbl">veces que Marlon<br>escribió "amor"</div>
+        </div>
+        <div class="sgc rv" style="transition-delay:.16s">
+          <span class="sgc-ico">🥺</span>
+          <div class="sgc-num cm" data-count="607">0</div>
+          <div class="sgc-lbl">veces que Marlon<br>dijo "te amo"</div>
+        </div>
+        <div class="sgc rv" style="transition-delay:.24s">
+          <span class="sgc-ico">📸</span>
+          <div class="sgc-num cg" data-count="16359">0</div>
+          <div class="sgc-lbl">fotos, stickers<br>y archivos</div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 03 · ¿QUIÉN HABLA MÁS? ══ -->
+  <section class="slide s-vs" id="s2" aria-label="Quién habla más">
+    <div class="slide-inner">
+      <p class="slabel rv">¿quién habla más?</p>
+      <h2 class="vs-h rv">La batalla<br><em>de los mensajes</em></h2>
+      <div class="rv">
+        <div class="vs-row">
+          <div class="vs-meta">
+            <span class="vs-name">Marlon</span>
+            <span class="vs-val">54,590 msgs · 161,852 palabras</span>
+          </div>
+          <div class="vs-track">
+            <div class="vs-r" data-width="55.7"></div>
+            <div class="vs-m" data-width="44.3"></div>
+          </div>
+        </div>
+        <div class="vs-row">
+          <div class="vs-meta">
+            <span class="vs-name">Sara 🩵</span>
+            <span class="vs-val">43,317 msgs · 99,267 palabras</span>
+          </div>
+          <div class="vs-track">
+            <div class="vs-m" data-width="44.3"></div>
+            <div class="vs-r" data-width="55.7"></div>
+          </div>
+        </div>
+        <div class="vs-legend">
+          <span><span class="dot" style="background:var(--rose)"></span>Marlon</span>
+          <span><span class="dot" style="background:var(--mint)"></span>Sara</span>
+        </div>
+        <div class="vs-note">Marlon escribe mensajes 39% más largos (28 vs 20 caracteres)</div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 04 · ROMEO BBY ══ -->
+  <section class="slide s-amor" id="s3" aria-label="El contador de amor">
+    <div class="slide-inner">
+      <p class="slabel rv">la reencarnación de romeo · bby romeo</p>
+      <div class="amor-vs rv">
+        <div class="amor-left">
+          <div class="amor-big" data-count="14435">0</div>
+          <div class="amor-sub">veces que Marlon escribió "amor"<br><strong style="color:var(--t2)">28× al día · ratio 9:1</strong></div>
+        </div>
+        <div class="amor-right">
+          <div class="amor-small" data-count="1610">0</div>
+          <div class="amor-sub">veces que<br>Sara lo escribió</div>
+        </div>
+      </div>
+      <div class="amor-note rv">
+        <strong>Fun fact:</strong> si leyeras todos los "amor" de Marlon en voz alta sin parar, tardarías aproximadamente 24 horas seguidas.
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 05 · FUN FACTS I ══ -->
+  <section class="slide s-fun" id="s4" aria-label="Fun facts parte 1">
+    <div class="slide-inner">
+      <p class="slabel rv">datos que dicen todo · parte i</p>
+      <div class="fun-stack">
+        <div class="fc rv" style="transition-delay:0s">
+          <div class="fc-ico ir" aria-hidden="true">🌅</div>
+          <div><div class="fc-t">Madrugadores del chat</div><div class="fc-d">Marlon: 308 "buenos días" · Sara: 267<br>Marlon siempre escribe primero 🌞</div></div>
+        </div>
+        <div class="fc rv" style="transition-delay:.09s">
+          <div class="fc-ico im" aria-hidden="true">😂</div>
+          <div><div class="fc-t">Reinas y reyes del jajaja</div><div class="fc-d">Sara: 364 msgs con "jaja" · Marlon: 278<br>Sara ríe un 31% más que Marlon</div></div>
+        </div>
+        <div class="fc rv" style="transition-delay:.18s">
+          <div class="fc-ico ig" aria-hidden="true">🙏</div>
+          <div><div class="fc-t">¿Quién pide más favores?</div><div class="fc-d">Sara: 89 "porfi / por favor" · Marlon: 31<br>Sara pide exactamente 3× más</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 06 · FUN FACTS II ══ -->
+  <section class="slide s-fun2" id="s5" aria-label="Fun facts parte 2">
+    <div class="slide-inner">
+      <p class="slabel rv">datos que dicen todo · parte ii</p>
+      <div class="fun-stack">
+        <div class="fc rv" style="transition-delay:0s">
+          <div class="fc-ico ir" aria-hidden="true">🌙</div>
+          <div><div class="fc-t">Noctámbulos del amor</div><div class="fc-d">2,151 mensajes entre las 12am y 4am<br>El amor no entiende de horarios</div></div>
+        </div>
+        <div class="fc rv" style="transition-delay:.09s">
+          <div class="fc-ico im" aria-hidden="true">📎</div>
+          <div><div class="fc-t">Media compartida</div><div class="fc-d">9,485 stickers · 2,934 imágenes · ≈ 24 al día<br>Toda una galería de su historia</div></div>
+        </div>
+        <div class="fc rv" style="transition-delay:.18s">
+          <div class="fc-ico ig" aria-hidden="true">🔤</div>
+          <div><div class="fc-t">Idioma propio</div><div class="fc-d">Sara: 3,412 msgs tipo "jsksks" · Marlon: 2,827 "nananaka"<br>Solo ellos dos se entienden</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 07 · VOCABULARIO ══ -->
+  <section class="slide s-vocab" id="s6" aria-label="El vocabulario">
+    <div class="slide-inner" style="text-align:left;">
+      <p class="slabel rv" style="justify-content:center;text-align: center; font-size: 8px;">el vocabulario de cada uno</p>
+      <p class="vocab-owner rv" style="color:var(--rose);">Marlon</p>
+      <div class="wc rv">
+        <span class="pill xl">amor</span>
+        <span class="pill xl">amorcito</span>
+        <span class="pill lg">cómo</span>
+        <span class="pill lg">quiero</span>
+        <span class="pill md">siento</span>
+        <span class="pill md">verdad</span>
+        <span class="pill sm">mamá</span>
+        <span class="pill sm">listo</span>
+        <span class="pill sm">mucho</span>
+        <span class="pill sm">mejor</span>
+      </div>
+      <p class="vocab-owner rv" style="color:var(--mint);margin-top:0.9rem;">Sara (Mibida)</p>
+      <div class="wc rv">
+        <span class="pill mxl">wueno</span>
+        <span class="pill mxl">sipi</span>
+        <span class="pill mlg">jsksks</span>
+        <span class="pill mmd">amorcito</span>
+        <span class="pill mmd">mañana</span>
+        <span class="pill msm">mamá</span>
+        <span class="pill msm">hoy</span>
+        <span class="pill msm">tengo</span>
+        <span class="pill msm">creo</span>
+        <span class="pill msm">dijo</span>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 08 · DICCIONARIO SARA ══ -->
+  <section class="slide s-slang" id="s7" aria-label="El diccionario de Sara">
+    <div class="slide-inner" style="text-align:center;">
+      <p class="slabel rv">el diccionario de sara</p>
+      <h2 class="slang-h rv">Un idioma<br><em>sin traducción</em></h2>
+      <div class="slang-trio rv">
+        <div class="sbox">
+          <div class="sbox-num" data-count="718">0</div>
+          <div class="sbox-word">"wueno"</div>
+          <div class="sbox-desc">el bueno de Sara</div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-num" data-count="484">0</div>
+          <div class="sbox-word">"sipi"</div>
+          <div class="sbox-desc">el sí más adorable</div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-num" data-count="876">0</div>
+          <div class="sbox-word">"jsksks"</div>
+          <div class="sbox-desc">idioma sin traducción</div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 09 · HORA DEL DÍA ══ -->
+  <section class="slide s-chart" id="s8" aria-label="Actividad por hora">
+    <div class="slide-inner">
+      <p class="slabel rv" style="justify-content:flex-start;">¿a qué hora viven pegados al chat?</p>
+      <h2 class="chart-heading rv">La hora pico:<br><span class="cr">9:00 pm</span></h2>
+      <div class="chart-wrap rv" style="height:145px;"><canvas id="hourChart"></canvas></div>
+      <div class="chart-x rv"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+      <p class="chart-note rv">Cuando el día termina y empieza <strong>"su mundo"</strong></p>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 10 · EVOLUCIÓN MENSUAL ══ -->
+  <section class="slide s-chart2" id="s9" aria-label="Evolución mensual">
+    <div class="slide-inner">
+      <p class="slabel rv" style="justify-content:flex-start;">la historia mes a mes</p>
+      <h2 class="chart-heading rv"><span class="cm">517 días</span><br>de historia</h2>
+      <div class="chart-wrap rv" style="height:165px;"><canvas id="monthChart"></canvas></div>
+      <p class="chart-note rv">Día más activo: <strong>29 de mayo 2025</strong> con 860 mensajes</p>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 11 · DÍA FAVORITO ══ -->
+  <section class="slide s-chart3" id="s10" aria-label="Día favorito">
+    <div class="slide-inner">
+      <p class="slabel rv" style="justify-content:center; text-align: center; font-size: 8x;">el día favorito para hablar</p>
+      <h2 class="chart-heading rv">El <span class="cr">lunes</span> manda</h2>
+      <div class="chart-wrap rv" style="height:145px;"><canvas id="dayChart"></canvas></div>
+      <p class="chart-note rv">El lunes es su día favorito — <strong>para contarse el fin de semana</strong></p>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 12 · TE AMO / EXTRAÑO ══ -->
+  <section class="slide s-teamo" id="s11" aria-label="Te amo y extraño">
+    <div class="slide-inner">
+      <p class="slabel rv">cuando no alcanza con "amor"</p>
+      <div class="teamo-grid">
+        <div class="tmc rv" style="transition-delay:0s">
+          <span class="tmc-ico">💕</span>
+          <div class="tmc-num cr" data-count="607">0</div>
+          <div class="tmc-lbl">veces que Marlon<br>dijo "te amo"</div>
+        </div>
+        <div class="tmc rv" style="transition-delay:.08s">
+          <span class="tmc-ico">💙</span>
+          <div class="tmc-num cm" data-count="198">0</div>
+          <div class="tmc-lbl">veces que Sara<br>dijo "te amo"</div>
+        </div>
+        <div class="tmc rv" style="transition-delay:.16s">
+          <span class="tmc-ico">😢</span>
+          <div class="tmc-num cg" data-count="34">0</div>
+          <div class="tmc-lbl">veces que alguien<br>escribió "extraño"</div>
+        </div>
+        <div class="tmc rv" style="transition-delay:.24s">
+          <span class="tmc-ico">❓</span>
+          <div class="tmc-num cr" data-count="9863">0</div>
+          <div class="tmc-lbl">preguntas enviadas<br>(¿cómo estás? ×∞)</div>
+        </div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- ══ SLIDE 13 · EL ORIGEN ══ -->
+  <section class="slide s-origin" id="s12" aria-label="El origen">
+  <div class="slide-inner">
+    <p class="slabel rv" style="justify-content: center; text-align: center;">el origen</p>
+    
+    <blockquote class="quote-block rv">
+      "más que una linda experiencia, fuiste todo para mí. Te agradezco por haberme hecho sentir cosas tan hermosas que nunca había sentido."
+      <footer class="quote-attr">— Marlon, el primer mensaje de este chat · 31 diciembre 2024</footer>
+    </blockquote>
+    
+    <div class="origin-card rv">
+      <p class="origin-card-t">¿Cómo empezó todo?</p>
+      <p class="origin-card-b">Este chat no empezó con un "hola" cualquiera. El primer mensaje real fue Marlon respondiéndole a Sara un mensaje del 24 de diciembre, esperó una semana entera para responder. Lo que siguió fue una conversación de cierre... que terminó convirtiéndose en todo lo contrario jajajajas. A las 8pm de esa misma noche, Sara pedía que fueran a verse. Y el resto lo reconstruyeron juntos.</p>
+    </div>
+  </div>
+  
+  <div class="cue" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none">
+      <path d="M8 3v10M3 9l5 4 5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</section>
+
+  <!-- ══ SLIDE 14 · PLAYLIST ══ -->
+  <section class="slide s-songs" id="s13" aria-label="La playlist">
+    <div class="slide-inner">
+      <p class="slabel rv" style="justify-content:center; text-align: center; font-size: 15px;">la playlist que describe el amor que siento por ti</p>
+      <a href="https://open.spotify.com/playlist/6MJKiP3QOG6TCgDTwMx8xN?si=_UDNi8TwSfKleilJob-dhA&pi=-OvxEQzeQsasG"
+         class="spotify-btn rv" target="_blank" rel="noopener">
+        <svg class="spotify-ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+        </svg>
+        Escuchar en Spotify
+      </a>
+      <p class="songs-intro rv">el 1ro de Julio del año pasado, aproximadamente hace casi un año, te envié una playlist con canciones que me hacían pensar en ti. Desde entonces, cada canción de esa lista se volvió parte de nuestra historia.</p>
+      <div class="song-list rv" id="songList"></div>
+      <p class="songs-note rv" style="justify-content: center; text-align:center; font-size: 15px; margin-top: 16px;">"Si puedo pedirte algo, me gustaría que la escucharas por completo." — Marlon</p>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 15 · CIERRE ══ -->
+  <section class="slide s-cierre" id="s14" aria-label="Cierre">
+    <div class="slide-inner" style="text-align:center;position:relative;z-index:2;">
+      <span class="cierre-emoji rv">🩵✨🌸</span>
+      <h2 class="cierre-h rv">97,907 mensajes.<br>Un solo amor.</h2>
+      <p class="cierre-p rv">
+        517 días de "amorcito", stickers imposibles, jsksksk<br>
+        y buenas noches que llegaron un poco tarde.<br><br>
+        Y lo que viene es más bonito que todo esto junto.<br><br>
+        Marlon te ama, Sara. Gracias por ser su persona favorita
+        en este mundo y en cualquier otro. ❤️
+      </p>
+    </div>
+  </section>
+
+</div><!-- .story -->
+
+<script>
+/* ══════════════════════════════════════════════════
+   SONGS DATA
+══════════════════════════════════════════════════ */
+const SONGS = [
+  { num:1, title:'Quizá, porque',           artist:'Sui Generis',              mood:'amor',      cls:'ml', emoji:'🎵' },
+  { num:2, title:'La foto de los dos',      artist:'Carlos Vives',             mood:'nostalgia', cls:'mn', emoji:'🎶' },
+  { num:3, title:'Sin ti ni documentación', artist:'Daniel, me estás matando', mood:'distancia', cls:'md', emoji:'🎵' },
+  { num:4, title:'Tu Cicatriz en mí',       artist:'Gustavo Cerati',           mood:'hotsita',   cls:'mh', emoji:'🎶' },
+  { num:5, title:'Superman',                artist:'Taylor Swift',             mood:'amor',      cls:'ml', emoji:'🎵' },
+];
+
+const songListEl = document.getElementById('songList');
+SONGS.forEach((s, i) => {
+  const c = document.createElement('div');
+  c.className = 'song-card';
+  c.style.transitionDelay = (i * 0.07) + 's';
+  c.innerHTML = `
+    <span class="song-num">${String(s.num).padStart(2,'0')}</span>
+    <div class="song-cover">${s.emoji}</div>
+    <div class="song-info">
+      <div class="song-title">${s.title}</div>
+      <div class="song-artist">${s.artist}</div>
+    </div>
+    <span class="song-mood ${s.cls}">${s.mood}</span>
+  `;
+  songListEl.appendChild(c);
+});
+
+/* ══════════════════════════════════════════════════
+   PROGRESS DOTS (generated dynamically)
+══════════════════════════════════════════════════ */
+const story   = document.getElementById('story');
+const slides  = document.querySelectorAll('.slide');
+const progNav = document.getElementById('progNav');
+
+const LABELS = [
+  'Portada','Números','¿Quién habla?','Romeo BBY',
+  'Fun facts I','Fun facts II','Vocabulario','Diccionario Sara',
+  'Por hora','Por mes','Por día','Te amo',
+  'El origen','Playlist','Cierre'
+];
+
+slides.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'pdot';
+  b.setAttribute('aria-label', LABELS[i] || ('Sección ' + (i+1)));
+  b.addEventListener('click', () => {
+    slides[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  progNav.appendChild(b);
+});
+
+const dots = document.querySelectorAll('.pdot');
+dots[0].classList.add('active');
+
+/* ══════════════════════════════════════════════════
+   SCROLL PROGRESS BAR
+══════════════════════════════════════════════════ */
+const scrollBar = document.getElementById('scrollBar');
+story.addEventListener('scroll', () => {
+  const pct = story.scrollTop / (story.scrollHeight - story.clientHeight) * 100;
+  scrollBar.style.width = Math.min(pct, 100) + '%';
+}, { passive: true });
+
+/* ══════════════════════════════════════════════════
+   COUNTER ANIMATION
+══════════════════════════════════════════════════ */
+function animCount(el, target, dur) {
+  dur = dur || 1800;
+  const start = performance.now();
+  const ease  = t => 1 - Math.pow(1 - t, 4);
+  function run(now) {
+    const t = Math.min((now - start) / dur, 1);
+    el.textContent = Math.round(target * ease(t)).toLocaleString('es-CO');
+    if (t < 1) requestAnimationFrame(run);
+  }
+  requestAnimationFrame(run);
+}
+
+/* Hero counter fires on load */
+window.addEventListener('load', () => {
+  setTimeout(() => animCount(document.getElementById('heroCount'), 97907, 2600), 400);
+});
+
+/* ══════════════════════════════════════════════════
+   INTERSECTION OBSERVER — slides (dots)
+══════════════════════════════════════════════════ */
+const slideIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.intersectionRatio < 0.5) return;
+    const idx = [...slides].indexOf(e.target);
+    if (idx < 0) return;
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  });
+}, { root: story, threshold: 0.5 });
+
+slides.forEach(s => slideIO.observe(s));
+
+/* ══════════════════════════════════════════════════
+   INTERSECTION OBSERVER — elements (reveals & counters)
+══════════════════════════════════════════════════ */
+const revIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    el.classList.add('vis');
+
+    // Self counter
+    if (el.dataset.count && !el.dataset.anim) {
+      el.dataset.anim = '1';
+      animCount(el, parseInt(el.dataset.count, 10));
+    }
+    // Child counters
+    el.querySelectorAll('[data-count]').forEach(c => {
+      if (c.dataset.anim) return;
+      c.dataset.anim = '1';
+      animCount(c, parseInt(c.dataset.count, 10));
+    });
+    // VS bars
+    el.querySelectorAll('[data-width]').forEach(bar => {
+      if (bar.dataset.anim) return;
+      bar.dataset.anim = '1';
+      setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+    });
+
+    revIO.unobserve(el);
+  });
+}, { root: story, threshold: 0.12 });
+
+document.querySelectorAll('.rv').forEach(el => revIO.observe(el));
+
+/* ══════════════════════════════════════════════════
+   HERO CANVAS — hearts & sparkles
+══════════════════════════════════════════════════ */
+(function () {
+  const cvs  = document.getElementById('heroCanvas');
+  const ctx  = cvs.getContext('2d');
+  let parts  = [];
+  const COLS = ['#ff7eb3','#ffaacc','#5de0b5','#ffd580','#cc88ff'];
+
+  function resize() {
+    const r = cvs.parentElement.getBoundingClientRect();
+    cvs.width = r.width; cvs.height = r.height;
+  }
+  function make() {
+    const heart = Math.random() < 0.55;
+    return {
+      x: Math.random() * cvs.width, y: cvs.height + 20,
+      size: heart ? (6 + Math.random() * 10) : (1.2 + Math.random() * 2.2),
+      speed: 0.28 + Math.random() * 0.65, drift: (Math.random() - 0.5) * 0.45,
+      maxOp: 0.08 + Math.random() * 0.18, op: 0,
+      phase: Math.random() * Math.PI * 2, age: 0,
+      life: 140 + Math.floor(Math.random() * 110),
+      heart, col: COLS[Math.floor(Math.random() * COLS.length)]
+    };
+  }
+  function tick() {
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    if (parts.length < 28 && Math.random() < 0.07) parts.push(make());
+    parts = parts.filter(p => {
+      p.age++; p.y -= p.speed;
+      p.x += p.drift + Math.sin(p.phase + p.age * 0.022) * 0.35;
+      const fi = Math.min(p.age / 35, 1);
+      const fo = p.age > p.life - 35 ? (p.life - p.age) / 35 : 1;
+      p.op = p.maxOp * fi * fo;
+      ctx.globalAlpha = p.op; ctx.fillStyle = p.col;
+      if (p.heart) {
+        ctx.font = `${p.size * 2}px serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('♥', p.x, p.y);
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      return p.age < p.life && p.y > -30;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+  for (let i = 0; i < 18; i++) {
+    const p = make();
+    p.y   = Math.random() * cvs.height * 0.9;
+    p.age = Math.floor(Math.random() * 90);
+    parts.push(p);
+  }
+  tick();
+})();
+
+/* ══════════════════════════════════════════════════
+   CHART.JS — dark style
+══════════════════════════════════════════════════ */
+const TC   = 'rgba(255,245,242,0.32)';
+const GC   = 'rgba(255,255,255,0.05)';
+const ROSE = '#ff7eb3';
+const MINT = '#5de0b5';
+
+Chart.defaults.color       = TC;
+Chart.defaults.font.family = "'Outfit', system-ui";
+Chart.defaults.font.size   = 10;
+
+const TT = {
+  backgroundColor: 'rgba(14,10,30,0.96)',
+  borderColor: 'rgba(255,126,179,0.28)',
+  borderWidth: 1, padding: 10, cornerRadius: 10,
+  titleColor: 'rgba(255,245,242,0.85)',
+  bodyColor:  'rgba(255,245,242,0.55)',
+};
+
+/* Hour of day */
+const hd = [48,32,24,18,14,20,55,120,185,210,230,245,270,290,310,320,315,330,340,380,395,410,360,120];
+new Chart(document.getElementById('hourChart'), {
+  type: 'bar',
+  data: {
+    labels: Array.from({length:24}, (_, i) => i+'h'),
+    datasets: [{
+      data: hd,
+      backgroundColor: hd.map((_, i) => i>=20&&i<=22 ? ROSE+'dd' : i>=8&&i<20 ? MINT+'77' : 'rgba(255,255,255,0.07)'),
+      borderRadius: 5, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip:{...TT, callbacks:{label: c=>' ~'+c.raw+' msgs'}} },
+    scales: {
+      x: { ticks:{color:TC,font:{size:9},autoSkip:true,maxTicksLimit:8}, grid:{color:GC}, border:{display:false} },
+      y: { display: false }
+    }
+  }
+});
+
+/* Monthly evolution */
+const months  = ['Ene 25','Feb 25','Mar 25','Abr 25','May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26','May 26'];
+const marData = [2375,1581,2165,4141,4971,3365,2057,3675,3533,3602,2564,2257,1696,1174,1672,1964,1686];
+const sarData = [1936,1305,1814,2964,3396,2374,1646,3204,2827,2754,2031,2025,1636,1078,1644,2141,1867];
+
+new Chart(document.getElementById('monthChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      { label:'Marlon', data:marData, borderColor:ROSE, backgroundColor:ROSE+'14', fill:true, tension:0.4, pointRadius:2.5, pointBackgroundColor:ROSE, pointBorderColor:'transparent', borderWidth:2 },
+      { label:'Sara',   data:sarData, borderColor:MINT, backgroundColor:MINT+'14', fill:true, tension:0.4, pointRadius:2.5, pointBackgroundColor:MINT, pointBorderColor:'transparent', borderWidth:2, borderDash:[4,2] }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display:true, position:'top', labels:{color:TC,usePointStyle:true,font:{size:10},boxWidth:9,boxHeight:9} },
+      tooltip: TT
+    },
+    scales: {
+      x: { ticks:{color:TC,font:{size:8.5},maxRotation:40,autoSkip:true,maxTicksLimit:9}, grid:{color:GC}, border:{display:false} },
+      y: { ticks:{color:TC,font:{size:9}}, grid:{color:GC}, border:{display:false} }
+    }
+  }
+});
+
+/* Day of week */
+const days    = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const dayData = [13548,11232,11923,10476,11280,10828,11877];
+
+new Chart(document.getElementById('dayChart'), {
+  type: 'bar',
+  data: {
+    labels: days,
+    datasets: [{
+      data: dayData,
+      backgroundColor: dayData.map((_, i) => i===0 ? ROSE+'ee' : MINT+'77'),
+      borderRadius: 8, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip:{...TT, callbacks:{label: c=>' '+c.raw.toLocaleString()+' mensajes'}} },
+    scales: {
+      x: { ticks:{color:TC,font:{size:11}}, grid:{display:false}, border:{display:false} },
+      y: { ticks:{color:TC,font:{size:9}}, grid:{color:GC}, border:{display:false} }
+    }
+  }
+});
+</script>
+</body>
+</html>
